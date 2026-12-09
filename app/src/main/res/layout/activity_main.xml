@@ -61,20 +61,48 @@
       android:scrollbars="vertical"
       app:adapter="@{adapter}"
       app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
-      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintBottom_toTopOf="@id/loadError"
       app:layout_constraintStart_toStartOf="parent"
       app:layout_constraintTop_toBottomOf="@id/appBarLayout"
       app:paginationPokemonList="@{vm}"
       app:spanCount="2"
       app:submitList="@{vm.pokemonList}"
-      app:toast="@{vm.toastMessage}"
       tools:listitem="@layout/item_pokemon" />
+
+    <LinearLayout
+      android:id="@+id/loadError"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:gravity="center"
+      android:orientation="vertical"
+      android:padding="16dp"
+      android:visibility="gone"
+      app:gone="@{!vm.loadFailed}"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent">
+
+      <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:text="@string/pokemon_load_error" />
+
+      <Button
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:onClick="@{() -> vm.retryPokemonList()}"
+        android:text="@string/pokemon_retry" />
+
+    </LinearLayout>
 
     <ProgressBar
       android:id="@+id/progressbar"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
-      app:gone="@{!vm.loading &amp;&amp; adapter.submitted}"
+      android:contentDescription="@string/pokemon_loading"
+      app:gone="@{!vm.loading}"
       app:layout_constraintBottom_toBottomOf="parent"
       app:layout_constraintEnd_toEndOf="parent"
       app:layout_constraintStart_toStartOf="parent"
