@@ -54,6 +54,11 @@ object ViewBinding {
   @JvmStatic
   @BindingAdapter("paletteImage", "paletteCard")
   fun bindLoadImagePalette(view: AppCompatImageView, url: String, paletteCard: MaterialCardView) {
+    if (url.isBlank()) {
+      Glide.with(view.context).clear(view)
+      view.setImageDrawable(null)
+      return
+    }
     Glide.with(view.context)
       .load(url)
       .listener(
