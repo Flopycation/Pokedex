@@ -58,3 +58,14 @@ google-services.json
 freeline.py
 freeline/
 freeline_project_description.json
+
+# Local secrets and signing files
+.env
+.env.*
+!.env.example
+*.keystore
+keystore.properties
+key.properties
+*.pem
+*.key
+*.aab
