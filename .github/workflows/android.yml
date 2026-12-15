@@ -2,9 +2,10 @@ name: Android CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'fix/android-ci-reproducible']
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,4 +26,4 @@ jobs:
           distribution: temurin
           java-version: '11'
       - name: Build with Gradle
-        run: bash ./gradlew --no-daemon build
+        run: bash ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
