@@ -43,6 +43,10 @@ class MainRepositoryImpl @Inject constructor(
   @Dispatcher(PokedexAppDispatchers.IO) private val ioDispatcher: CoroutineDispatcher
 ) : MainRepository {
 
+  private val catalogOrder = compareBy<Pokemon> { it.page }
+    .thenBy { it.url.trimEnd('/').substringAfterLast('/').toIntOrNull()?.takeIf { id -> id > 0 } ?: Int.MAX_VALUE }
+    .thenBy { it.name }
+
   @WorkerThread
   override fun fetchPokemonList(
     page: Int,
@@ -61,12 +65,12 @@ class MainRepositoryImpl @Inject constructor(
         pokemons = data.results
         pokemons.forEach { pokemon -> pokemon.page = page }
         pokemonDao.insertPokemonList(pokemons.asEntity())
-        emit(pokemonDao.getAllPokemonList(page).asDomain())
+        emit(pokemonDao.getAllPokemonList(page).asDomain().sortedWith(catalogOrder))
       }.onFailure { // handles the all error cases from the API request fails.
         onError(message())
       }
     } else {
-      emit(pokemonDao.getAllPokemonList(page).asDomain())
+      emit(pokemonDao.getAllPokemonList(page).asDomain().sortedWith(catalogOrder))
     }
   }.onStart { onStart() }.onCompletion { onComplete() }.flowOn(ioDispatcher)
 }

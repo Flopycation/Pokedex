@@ -106,4 +106,20 @@ class MainRepositoryImplTest {
     verify(pokemonDao, atLeastOnce()).getPokemonList(page_ = 0)
     verify(pokemonDao, atLeastOnce()).getAllPokemonList(page_ = 0)
   }
+  @Test
+  fun cachedCatalogIsOrderedByPageAndNumber() = runTest {
+    val first = mockPokemonList()[0].copy(page = 0, name = "first", url = "https://pokeapi.co/api/v2/pokemon/2/")
+    val second = first.copy(name = "second", url = "https://pokeapi.co/api/v2/pokemon/10/")
+    val third = first.copy(page = 1, name = "third", url = "https://pokeapi.co/api/v2/pokemon/21/")
+    val malformed = first.copy(name = "unknown", url = "")
+    val shuffled = listOf(third, second, malformed, first)
+    whenever(pokemonDao.getPokemonList(page_ = 1)).thenReturn(listOf(third).asEntity())
+    whenever(pokemonDao.getAllPokemonList(page_ = 1)).thenReturn(shuffled.asEntity())
+    repository.fetchPokemonList(page = 1, onStart = {}, onComplete = {}, onError = {})
+      .test(2.toDuration(DurationUnit.SECONDS)) {
+        assertEquals(listOf(first, second, malformed, third), awaitItem())
+        awaitComplete()
+      }
+  }
+
 }

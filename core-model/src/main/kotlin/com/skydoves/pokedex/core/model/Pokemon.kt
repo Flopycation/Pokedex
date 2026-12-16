@@ -31,7 +31,8 @@ data class Pokemon(
 ) : Parcelable {
 
   fun getImageUrl(): String {
-    val index = url.split("/".toRegex()).dropLast(1).last()
+    val index = url.trimEnd('/').substringAfterLast('/', "")
+    if (index.isEmpty() || index.any { it !in '0'..'9' }) return ""
     return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/$index.png"
   }
 }

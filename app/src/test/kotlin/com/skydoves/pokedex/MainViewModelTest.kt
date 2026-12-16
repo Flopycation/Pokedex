@@ -25,11 +25,15 @@ import com.skydoves.core.data.repository.MainRepository
 import com.skydoves.core.data.repository.MainRepositoryImpl
 import com.skydoves.pokedex.core.database.PokemonDao
 import com.skydoves.pokedex.core.database.entitiy.mapper.asEntity
+import com.skydoves.pokedex.core.model.Pokemon
 import com.skydoves.pokedex.core.network.service.PokedexClient
 import com.skydoves.pokedex.core.network.service.PokedexService
 import com.skydoves.pokedex.core.test.MainCoroutinesRule
 import com.skydoves.pokedex.core.test.MockUtil
 import com.skydoves.pokedex.ui.main.MainViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert
 import org.junit.Before
@@ -77,5 +81,44 @@ class MainViewModelTest {
     viewModel.fetchNextPokemonList()
 
     verify(pokemonDao, atLeastOnce()).getPokemonList(page_ = 0)
+  }
+  @OptIn(ExperimentalCoroutinesApi::class)
+  @Test
+  fun failedPageIsRetriedBeforePaginationContinues() = runTest {
+    val requestedPages = mutableListOf<Int>()
+    viewModel = MainViewModel(object : MainRepository {
+      override fun fetchPokemonList(
+        page: Int,
+        onStart: () -> Unit,
+        onComplete: () -> Unit,
+        onError: (String?) -> Unit
+      ) = flow<List<Pokemon>> {
+        requestedPages.add(page)
+        if (requestedPages.size == 1) {
+          onError(null)
+        } else {
+          emit(emptyList())
+        }
+      }
+    })
+
+    Assert.assertTrue(viewModel.pokemonList.isEmpty())
+    runCurrent()
+    Assert.assertEquals(listOf(0), requestedPages)
+    Assert.assertTrue(viewModel.loadFailed)
+
+    viewModel.fetchNextPokemonList()
+    runCurrent()
+    Assert.assertEquals(listOf(0), requestedPages)
+
+    viewModel.retryPokemonList()
+    viewModel.retryPokemonList()
+    runCurrent()
+    Assert.assertEquals(listOf(0, 0), requestedPages)
+    Assert.assertFalse(viewModel.loadFailed)
+
+    viewModel.fetchNextPokemonList()
+    runCurrent()
+    Assert.assertEquals(listOf(0, 0, 1), requestedPages)
   }
 }

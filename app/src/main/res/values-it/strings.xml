@@ -24,4 +24,7 @@
   <string name="def">DIF</string>
   <string name="spd">VEL</string>
   <string name="exp">ESP</string>
+  <string name="pokemon_load_error">Impossibile caricare i Pokémon. Riprova.</string>
+  <string name="pokemon_retry">Riprova</string>
+  <string name="pokemon_loading">Caricamento Pokémon</string>
 </resources>

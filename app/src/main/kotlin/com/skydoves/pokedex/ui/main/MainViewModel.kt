@@ -26,8 +26,11 @@ import com.skydoves.core.data.repository.MainRepository
 import com.skydoves.pokedex.core.model.Pokemon
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onCompletion
 import timber.log.Timber
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
 @HiltViewModel
@@ -36,21 +39,33 @@ class MainViewModel @Inject constructor(
 ) : BindingViewModel() {
 
   @get:Bindable
-  var isLoading: Boolean by bindingProperty(false)
+  var isLoading: Boolean by bindingProperty(true)
     private set
 
   @get:Bindable
-  var toastMessage: String? by bindingProperty(null)
+  var loadFailed: Boolean by bindingProperty(false)
     private set
 
-  private val pokemonFetchingIndex: MutableStateFlow<Int> = MutableStateFlow(0)
-  private val pokemonListFlow = pokemonFetchingIndex.flatMapLatest { page ->
+  private data class PageRequest(val page: Int, val attempt: Int = 0)
+
+  private val pageRequest = MutableStateFlow(PageRequest(0))
+  private val pokemonListFlow = pageRequest.flatMapLatest { request ->
+    // El repositorio notifica errores desde E/S. La UI se actualiza al terminar el flujo.
+    val failed = AtomicBoolean(false)
     mainRepository.fetchPokemonList(
-      page = page,
-      onStart = { isLoading = true },
-      onComplete = { isLoading = false },
-      onError = { toastMessage = it }
-    )
+      page = request.page,
+      onStart = {},
+      onComplete = {},
+      onError = { failed.set(true) }
+    ).catch { exception ->
+      Timber.w(exception, "Could not load Pokémon page %s", request.page)
+      failed.set(true)
+    }.onCompletion { cause ->
+      if (cause == null) {
+        loadFailed = failed.get()
+        isLoading = false
+      }
+    }
   }
 
   @get:Bindable
@@ -62,8 +77,23 @@ class MainViewModel @Inject constructor(
 
   @MainThread
   fun fetchNextPokemonList() {
-    if (!isLoading) {
-      pokemonFetchingIndex.value++
-    }
+    if (isLoading || loadFailed) return
+
+    startRequest(PageRequest(pageRequest.value.page + 1))
+  }
+
+  @MainThread
+  fun retryPokemonList() {
+    if (isLoading || !loadFailed) return
+
+    // Cambia el intento sin avanzar: una página fallida nunca se salta.
+    val current = pageRequest.value
+    startRequest(current.copy(attempt = current.attempt + 1))
+  }
+
+  private fun startRequest(request: PageRequest) {
+    isLoading = true
+    loadFailed = false
+    pageRequest.value = request
   }
 }

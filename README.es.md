@@ -4,7 +4,7 @@ Esta es una copia de [skydoves/Pokedex](https://github.com/skydoves/Pokedex), pr
 
 ## Qué hace
 
-Muestra un listado paginado y fichas de Pokémon. `app/` contiene interfaz XML, Data Binding y ViewModels. `core-model/` define modelos, `core-data/` contiene repositorios con Flow, `core-network/` accede a PokéAPI con Retrofit, OkHttp y Moshi, y `core-database/` guarda datos mediante Room. `core-test/` y `benchmark/` contienen utilidades de pruebas y rendimiento. Sin conexión, no se debe contar con un catálogo completo: los datos que aún no estén almacenados necesitan red.
+Muestra un listado paginado y fichas de Pokémon. `app/` contiene interfaz XML, Data Binding y ViewModels. `core-model/` define modelos, `core-data/` contiene repositorios con Flow, `core-network/` accede a PokéAPI con Retrofit, OkHttp y Moshi, y `core-database/` guarda datos mediante Room. `core-test/` y `benchmark/` contienen utilidades de pruebas y rendimiento. Sin conexión, no se debe contar con un catálogo completo: los datos que aún no estén almacenados necesitan red. Esta rama de revisión incluye estado de error y botón de reintento de la página fallida; su prueba de ViewModel está escrita, pero no se ha ejecutado con Gradle en esta auditoría.
 
 ## Cómo usarlo
 
@@ -14,8 +14,8 @@ Muestra un listado paginado y fichas de Pokémon. `app/` contiene interfaz XML, 
 
 ## Qué mejorar
 
-1. Reproducir la compilación de depuración en CI con JDK y SDK fijados.
-2. Probar primera carga, pérdida de red, paginación y caché en un emulador.
+1. Ejecutar el workflow Android de esta rama (JDK 11, SDK 33, acciones fijadas por SHA) y comprobar el resultado del commit que se vaya a integrar. El 15/12/2026 se contrastó el wrapper de Gradle 7.6 y su huella de distribución con los originales oficiales; no equivale a una compilación validada.
+2. Probar primera carga, pérdida de red, reintento, final de paginación y caché en un emulador; comprobar que el orden del catálogo se conserva. Las consultas DAO actuales no declaran un ORDER BY.
 3. Comparar cambios con el repositorio original antes de sincronizar. Mantener la licencia y distinguir los materiales de Pokémon del código.
 
 **Lenguaje:** Kotlin es adecuado para esta referencia modular Android porque ya se apoya en coroutines, Flow, ViewModels y Room. No conviene reescribir en Java para preservar el funcionamiento existente. Antes de migrar la interfaz a Compose, conviene disponer de una compilación y pruebas reproducibles.
