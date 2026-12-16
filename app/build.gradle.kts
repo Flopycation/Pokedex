@@ -90,6 +90,7 @@ dependencies {
   implementation(libs.material)
   implementation(libs.androidx.fragment)
   implementation(libs.androidx.lifecycle)
+  implementation(libs.androidx.palette)
   implementation(libs.androidx.startup)
 
   // data binding
@@ -109,7 +110,6 @@ dependencies {
 
   // image loading
   implementation(libs.glide)
-  implementation(libs.glide.palette)
 
   // bundler
   implementation(libs.bundler)
