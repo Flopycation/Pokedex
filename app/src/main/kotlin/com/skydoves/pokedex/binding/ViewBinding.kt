@@ -18,6 +18,8 @@ package com.skydoves.pokedex.binding
 
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -26,9 +28,13 @@ import androidx.activity.OnBackPressedDispatcherOwner
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.databinding.BindingAdapter
+import androidx.palette.graphics.Palette
 import com.bumptech.glide.Glide
-import com.github.florent37.glidepalette.BitmapPalette
-import com.github.florent37.glidepalette.GlidePalette
+import com.bumptech.glide.load.DataSource
+import com.bumptech.glide.load.engine.GlideException
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
+import com.bumptech.glide.request.RequestListener
+import com.bumptech.glide.request.target.Target
 import com.google.android.material.card.MaterialCardView
 import com.skydoves.androidribbon.RibbonRecyclerView
 import com.skydoves.androidribbon.ribbonView
@@ -51,6 +57,30 @@ object ViewBinding {
     }
   }
 
+  private fun paletteListener(onPaletteReady: (Palette?) -> Unit): RequestListener<Drawable> =
+    object : RequestListener<Drawable> {
+      override fun onLoadFailed(
+        e: GlideException?,
+        model: Any?,
+        target: Target<Drawable>,
+        isFirstResource: Boolean
+      ): Boolean = false
+
+      override fun onResourceReady(
+        resource: Drawable,
+        model: Any,
+        target: Target<Drawable>?,
+        dataSource: DataSource,
+        isFirstResource: Boolean
+      ): Boolean {
+        val bitmap = (resource as? BitmapDrawable)?.bitmap
+        if (bitmap != null) {
+          Palette.from(bitmap).generate(onPaletteReady)
+        }
+        return false
+      }
+    }
+
   @JvmStatic
   @BindingAdapter("paletteImage", "paletteCard")
   fun bindLoadImagePalette(view: AppCompatImageView, url: String, paletteCard: MaterialCardView) {
@@ -61,47 +91,50 @@ object ViewBinding {
     }
     Glide.with(view.context)
       .load(url)
+      .transition(DrawableTransitionOptions.withCrossFade())
       .listener(
-        GlidePalette.with(url)
-          .use(BitmapPalette.Profile.MUTED_LIGHT)
-          .intoCallBack { palette ->
-            val rgb = palette?.dominantSwatch?.rgb
-            if (rgb != null) {
-              paletteCard.setCardBackgroundColor(rgb)
-            }
-          }.crossfade(true)
+        paletteListener { palette ->
+          val rgb = palette?.dominantSwatch?.rgb
+          if (rgb != null) {
+            paletteCard.setCardBackgroundColor(rgb)
+          }
+        }
       ).into(view)
   }
 
   @JvmStatic
   @BindingAdapter("paletteImage", "paletteView")
   fun bindLoadImagePaletteView(view: AppCompatImageView, url: String, paletteView: View) {
+    if (url.isBlank()) {
+      Glide.with(view.context).clear(view)
+      view.setImageDrawable(null)
+      return
+    }
     val context = view.context
     Glide.with(context)
       .load(url)
+      .transition(DrawableTransitionOptions.withCrossFade())
       .listener(
-        GlidePalette.with(url)
-          .use(BitmapPalette.Profile.MUTED_LIGHT)
-          .intoCallBack { palette ->
-            val light = palette?.lightVibrantSwatch?.rgb
-            val domain = palette?.dominantSwatch?.rgb
-            if (domain != null) {
-              if (light != null) {
-                Rainbow(paletteView).palette {
-                  +color(domain)
-                  +color(light)
-                }.background(orientation = RainbowOrientation.TOP_BOTTOM)
-              } else {
-                paletteView.setBackgroundColor(domain)
-              }
-              if (context is AppCompatActivity) {
-                context.window.apply {
-                  addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-                  statusBarColor = domain
-                }
+        paletteListener { palette ->
+          val light = palette?.lightVibrantSwatch?.rgb
+          val domain = palette?.dominantSwatch?.rgb
+          if (domain != null) {
+            if (light != null) {
+              Rainbow(paletteView).palette {
+                +color(domain)
+                +color(light)
+              }.background(orientation = RainbowOrientation.TOP_BOTTOM)
+            } else {
+              paletteView.setBackgroundColor(domain)
+            }
+            if (context is AppCompatActivity) {
+              context.window.apply {
+                addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+                statusBarColor = domain
               }
             }
-          }.crossfade(true)
+          }
+        }
       ).into(view)
   }
 
