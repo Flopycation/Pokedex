@@ -24,4 +24,7 @@
   <string name="def">DEF</string>
   <string name="spd">SPD</string>
   <string name="exp">EXP</string>
+  <string name="pokemon_load_error">Não foi possível carregar os Pokémon. Tente novamente.</string>
+  <string name="pokemon_retry">Tentar novamente</string>
+  <string name="pokemon_loading">Carregando Pokémon</string>
 </resources>
