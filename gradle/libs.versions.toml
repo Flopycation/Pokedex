@@ -8,6 +8,7 @@ material = "1.6.1"
 androidxActivity = "1.4.0"
 androidxFragment = "1.5.1"
 androidxLifecycle = "2.5.1"
+androidxPalette = "1.0.0"
 androidxRoom = "2.5.2"
 androidxArchCore = "2.1.0"
 androidXStartup = "1.1.1"
@@ -20,7 +21,6 @@ moshi = "1.14.0"
 coroutines = "1.6.4"
 whatIf = "1.1.2"
 glide = "4.16.0"
-glidePalette = "2.1.2"
 bundler = "1.0.4"
 transformationLayout = "1.1.1"
 recyclerView = "1.2.1"
@@ -62,6 +62,7 @@ ksp = { module = "com.google.devtools.ksp:symbol-processing", version.ref = "ksp
 material = { module = "com.google.android.material:material", version.ref = "material" }
 androidx-fragment = { module = "androidx.fragment:fragment-ktx", version.ref = "androidxFragment" }
 androidx-lifecycle = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "androidxLifecycle" }
+androidx-palette = { module = "androidx.palette:palette-ktx", version.ref = "androidxPalette" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "androidxRoom" }
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "androidxRoom" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "androidxRoom" }
@@ -86,7 +87,6 @@ coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", vers
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 whatif = { module = "com.github.skydoves:whatif", version.ref = "whatIf" }
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
-glide-palette = { module = "com.github.florent37:glidepalette", version.ref = "glidePalette" }
 bundler = { module = "com.github.skydoves:bundler", version.ref = "bundler" }
 transformationLayout = { module = "com.github.skydoves:transformationlayout", version.ref = "transformationLayout" }
 recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerView" }
